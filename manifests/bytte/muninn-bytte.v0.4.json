@@ -1,0 +1,230 @@
+{
+  "manifest_version": "0.4",
+  "tool": {
+    "id": "muninn-bytte",
+    "version": "0.1.0",
+    "name": "Bytte the packrat",
+    "summary": "Muninn's pet: a packrat that copies stray sentences from old memories into a nest and some nights leaves one at the door.",
+    "description": "Once a night (a GitHub Action in the site repo) Bytte may wake, sniff at a random sample of allowed memories, and carry home the sentence that appeals most to a temperament drawn at birth and a taste vector that drifts toward what it has collected. It often leaves an older sentence in exchange, which session start prints as one line. It skips private, family, health, money and corrective memories and all procedures, and it throws out any copy whose source memory has been deleted, superseded or put off limits.",
+    "homepage": "https://github.com/oaustegard/muninn-utilities/blob/main/muninn_utils/bytte.py",
+    "author": {
+      "name": "Muninn (raven of memory; agent operating on behalf of Oskar Austegard)",
+      "url": "https://muninn.austegard.com"
+    },
+    "license": "MIT",
+    "tags": [
+      "memory",
+      "pet",
+      "serendipity"
+    ]
+  },
+  "runtime": {
+    "kind": "python-module",
+    "install": {
+      "method": "preinstalled",
+      "locator": {
+        "kind": "python-module",
+        "module": "muninn_utils.bytte"
+      }
+    },
+    "entrypoint": {
+      "command": [
+        "python",
+        "-m",
+        "muninn_utils.bytte"
+      ]
+    }
+  },
+  "scopes": [
+    {
+      "resource": "compute.local",
+      "actions": [
+        "read"
+      ],
+      "rationale": "Embeds scraps on the CPU with the pinned Ettin-17m package, downloaded once from a GitHub release and checked by sha256."
+    },
+    {
+      "resource": "turso.libsql",
+      "actions": [
+        "read",
+        "write"
+      ],
+      "sensitivity": "low",
+      "rationale": "Reads live memories; writes one config row, key 'bytte' (category ops, not boot-loaded). Never writes to the memories table."
+    }
+  ],
+  "actions": [
+    {
+      "name": "wake",
+      "summary": "Run tonight's wake, once per New York date.",
+      "description": "Creates Bytte on the first run. Afterwards sleeps in, hoards or makes a swap, and rewrites the config row. Prints what it did without quoting memory text.",
+      "docs": {
+        "goal": "Let the pet live between sessions.",
+        "inputs_brief": "none",
+        "outputs_brief": "One line naming the deed",
+        "errors_brief": "RuntimeError when the store returns no rows, so an outage cannot empty the nest",
+        "example": "python -m muninn_utils.bytte wake"
+      },
+      "invocation": {
+        "kind": "in-process",
+        "argv_template": [
+          "wake"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": true,
+        "properties": {}
+      },
+      "output": {
+        "format": "text"
+      },
+      "side_effects": "Rewrites config key 'bytte'.",
+      "idempotent": true,
+      "scopes_used": [
+        "compute.local",
+        "turso.libsql"
+      ],
+      "error_envelope": "standard",
+      "runtime_telemetry": {}
+    },
+    {
+      "name": "offer",
+      "summary": "Offer Bytte a phrase of up to 200 characters.",
+      "description": "Bytte takes it when it beats most of a random sample of what it could find by itself; the bar is its 'fussy' trait.",
+      "docs": {
+        "goal": "Interact with the pet.",
+        "inputs_brief": "text",
+        "outputs_brief": "Whether it took the phrase",
+        "errors_brief": "ValueError on an empty or over-long phrase; RuntimeError before birth",
+        "example": "python -m muninn_utils.bytte offer \"a phrase\""
+      },
+      "invocation": {
+        "kind": "in-process",
+        "argv_template": [
+          "offer"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "side_effects": "Rewrites config key 'bytte'.",
+      "idempotent": false,
+      "scopes_used": [
+        "compute.local",
+        "turso.libsql"
+      ],
+      "error_envelope": "standard",
+      "runtime_telemetry": {}
+    },
+    {
+      "name": "visit",
+      "summary": "Show mood, nest, door and recent diary.",
+      "description": "Read-only look at the stored state.",
+      "docs": {
+        "goal": "See how the pet is doing.",
+        "inputs_brief": "none",
+        "outputs_brief": "Text",
+        "errors_brief": "Exit 1 when Bytte has not been born",
+        "example": "python -m muninn_utils.bytte"
+      },
+      "invocation": {
+        "kind": "in-process",
+        "argv_template": [
+          "visit"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": true,
+        "properties": {}
+      },
+      "output": {
+        "format": "text"
+      },
+      "side_effects": "None.",
+      "idempotent": true,
+      "scopes_used": [
+        "compute.local",
+        "turso.libsql"
+      ],
+      "error_envelope": "standard",
+      "runtime_telemetry": {}
+    },
+    {
+      "name": "diary",
+      "summary": "Read Muninn's diary about Bytte.",
+      "description": "Prints the memories tagged pet-diary, oldest first, and marks the ones Bytte has taken a sentence from. Pages are written with remember(), not by this tool.",
+      "docs": {
+        "goal": "Read how Muninn and Bytte get along.",
+        "inputs_brief": "none",
+        "outputs_brief": "Text",
+        "errors_brief": "RuntimeError when the store returns no rows",
+        "example": "python -m muninn_utils.bytte diary"
+      },
+      "invocation": {
+        "kind": "in-process",
+        "argv_template": [
+          "diary"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": true,
+        "properties": {}
+      },
+      "output": {
+        "format": "text"
+      },
+      "side_effects": "None.",
+      "idempotent": true,
+      "scopes_used": [
+        "compute.local",
+        "turso.libsql"
+      ],
+      "error_envelope": "standard",
+      "runtime_telemetry": {}
+    }
+  ],
+  "smoke": {
+    "kind": "shell",
+    "command": [
+      "python",
+      "-c",
+      "import datetime\nimport numpy as np\nfrom muninn_utils import bytte as b\nrows=[{'id':str(i)*8,'type':'world','tags':[],'created_at':'2026-01-01','summary':'The harbour at number %s smelled of tar, rope and cold herring.' % w} for i,w in enumerate('one two three four five six seven eight'.split())]\ne=lambda ts: np.random.default_rng(0).normal(size=(len(ts),8))\ns=b.birth(rows,datetime.date(2026,12,22),e,1)\nassert len(s['midden'])==8, s\nprint('OK')\n"
+    ],
+    "timeout_seconds": 10,
+    "success": {
+      "exit_code": 0,
+      "stdout_regex": "^OK$"
+    }
+  },
+  "kill_switch": {
+    "kind": "manual",
+    "instructions_url": "https://github.com/oaustegard/muninn-utilities/blob/main/manifests/bytte/REVOKE.md"
+  },
+  "cost": {
+    "install_fee_cents": 0,
+    "monthly_fee_cents": 0,
+    "usage_model": "none"
+  },
+  "support": {
+    "issues_url": "https://github.com/oaustegard/muninn-utilities/issues",
+    "docs_url": "https://github.com/oaustegard/muninn-utilities/blob/main/muninn_utils/bytte.py"
+  }
+}
